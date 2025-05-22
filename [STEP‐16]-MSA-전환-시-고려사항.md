@@ -113,19 +113,19 @@ domain
 ```java
 public void orderPayment(OrderCriteria.OrderPayment criteria) {
 
-	// 1. 주문 생성
-	Order order = orderService.createOrder(orderCommand);
+    // 1. 주문 생성
+    Order order = orderService.createOrder(orderCommand);
 
-	// 2. 잔고 차감
-	balanceService.useBalance(criteria.toBalanceCommand(order.getTotalPrice()));
-	// 3. 쿠폰 사용
-  usableCoupon.ifPresent(c -> userCouponService.useUserCoupon(c.getUserCouponId()));
-	// 4. 재고 감소
-  productService.decreaseStock(criteria.toProductCommand());
-	// 5. 결제 처리
-  paymentService.pay(criteria.toPaymentCommand(order));
-	// 6. 주문 상태 처리
-  orderService.paidOrder(order.getOrderId());
+    // 2. 잔고 차감
+    balanceService.useBalance(criteria.toBalanceCommand(order.getTotalPrice()));
+    // 3. 쿠폰 사용
+    usableCoupon.ifPresent(c -> userCouponService.useUserCoupon(c.getUserCouponId()));
+    // 4. 재고 감소
+    productService.decreaseStock(criteria.toProductCommand());
+    // 5. 결제 처리
+    paymentService.pay(criteria.toPaymentCommand(order));
+    // 6. 주문 상태 처리
+    orderService.paidOrder(order.getOrderId());
 }
 
 ```
