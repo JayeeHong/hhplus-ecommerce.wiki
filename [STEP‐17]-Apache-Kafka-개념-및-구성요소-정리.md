@@ -108,3 +108,60 @@
 - Producer가 메시지를 특정 토픽(파티션)에 전송
 - Kafka Broker가 메시지 저장 및 분산 관리
 - Consumer가 토픽(파티션)으로부터 메시지 읽기
+
+---
+
+## 실습
+
+- docker-compose.yml
+```
+version: '3.8'
+
+services:
+  kafka:
+    image: bitnami/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_CFG_NODE_ID=1
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_LOG_DIRS=/bitnami/kafka/data
+      - ALLOW_PLAINTEXT_LISTENER=yes
+```
+- 실행
+```
+docker-compose up -d
+```
+![image](https://github.com/user-attachments/assets/ad3cfac5-88d1-4446-bcca-5931978a0a22)
+- 토픽 만들기 / 확인
+```
+docker exec kafka kafka-topics.sh --bootstrap-server localhost:9092 --create --topic test --partitions 1 --replication-factor 1
+docker exec kafka kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+![image](https://github.com/user-attachments/assets/518f6efc-4c48-4493-9639-ff0154b29f55)
+- Producer, Consumer 실행
+```
+-- Producer
+docker exec -it kafka kafka-console-producer.sh --bootstrap-server localhost:9092 --topic test
+
+-- Consumer(Producer와 다른 창에서 실행)
+docker exec -it kafka kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic test --from-beginning
+```
+![image](https://github.com/user-attachments/assets/c90352e7-99ec-4b1e-bd79-21b4a19e6a01)
+- 카프카 컨테이너 중지
+```
+docker-compose down
+```
+![image](https://github.com/user-attachments/assets/591c888d-b1f1-4610-b853-b1d3b93d23df)
+- (참고) 자주 쓰는 도커 명령
+```
+-- 컨테이너 로그 보기
+docker logs kafka
+-- 컨테이너 내부 접속
+docker exec -it kafka /bin/bash
+```
