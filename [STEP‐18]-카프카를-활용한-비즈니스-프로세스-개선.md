@@ -124,7 +124,7 @@ public void consume(ConsumerRecord<String, CouponIssueRequest> record) {
 
 ---
 
-## **8. 기대 효과**
+## **7. 기대 효과**
 
 * 고트래픽 선착순 쿠폰 발급에서도 오버발급/중복 없는 신뢰성
 * 장애/예외 상황 발생 시 데이터 유실 없는 체계적 관리
